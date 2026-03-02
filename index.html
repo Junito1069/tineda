@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Demo Tienda Premium</title>
+
+<style>
+:root{
+  --accent:#ff7a00;
+  --dark:#0f172a;
+  --glass:rgba(255,255,255,0.08);
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:'Segoe UI',sans-serif;
+  background:linear-gradient(135deg,#0f172a,#1e293b);
+  color:#fff;
+  overflow-x:hidden;
+}
+
+/* HEADER */
+header{
+  position:sticky;
+  top:0;
+  background:rgba(0,0,0,0.6);
+  backdrop-filter:blur(15px);
+  padding:15px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  z-index:100;
+}
+.logo{font-weight:800;font-size:20px}
+.cart-icon{
+  cursor:pointer;
+  position:relative;
+  font-size:22px;
+}
+.cart-count{
+  position:absolute;
+  top:-8px;
+  right:-10px;
+  background:red;
+  font-size:12px;
+  padding:2px 6px;
+  border-radius:50%;
+}
+
+/* SEARCH */
+.search{
+  display:flex;
+  padding:15px;
+}
+.search input{
+  flex:1;
+  padding:12px;
+  border:none;
+  outline:none;
+  border-radius:8px 0 0 8px;
+}
+.search button{
+  padding:12px;
+  border:none;
+  background:var(--accent);
+  color:#fff;
+  font-weight:700;
+  border-radius:0 8px 8px 0;
+}
+
+/* HERO */
+.hero{
+  height:60vh;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  padding:20px;
+  background:linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,.6)),
+  url('https://images.unsplash.com/photo-1519389950473-47ba0277781c') center/cover;
+}
+.hero h1{
+  font-size:clamp(28px,6vw,55px);
+  background:linear-gradient(90deg,#ff7a00,#ffb347);
+  -webkit-background-clip:text;
+  color:transparent;
+}
+.placeholder{
+  margin-top:20px;
+  padding:15px 25px;
+  border:1px dashed #aaa;
+  border-radius:15px;
+  font-size:14px;
+  background:var(--glass);
+}
+
+/* PRODUCTS */
+section{padding:40px 15px}
+.grid{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:20px;
+}
+@media(min-width:768px){
+  .grid{grid-template-columns:repeat(3,1fr)}
+}
+
+.card{
+  background:var(--glass);
+  border-radius:20px;
+  overflow:hidden;
+  backdrop-filter:blur(10px);
+  transition:.3s;
+}
+.card:hover{
+  transform:translateY(-5px);
+}
+.card img{
+  width:100%;
+  height:220px;
+  object-fit:cover;
+}
+.card-content{
+  padding:15px;
+}
+.price{
+  color:var(--accent);
+  font-weight:800;
+  margin:8px 0;
+}
+.btn{
+  background:#fff;
+  color:#000;
+  padding:10px;
+  border-radius:8px;
+  text-align:center;
+  font-weight:700;
+  cursor:pointer;
+}
+
+/* CART PANEL */
+.cart-panel{
+  position:fixed;
+  right:-400px;
+  top:0;
+  width:350px;
+  height:100%;
+  background:#111827;
+  padding:20px;
+  transition:.4s;
+  overflow-y:auto;
+  z-index:200;
+}
+.cart-panel.active{
+  right:0;
+}
+.cart-item{
+  display:flex;
+  justify-content:space-between;
+  margin-bottom:15px;
+}
+.cart-item button{
+  background:red;
+  border:none;
+  color:#fff;
+  padding:4px 8px;
+  cursor:pointer;
+}
+.total{
+  margin-top:20px;
+  font-weight:800;
+  font-size:18px;
+}
+.checkout{
+  margin-top:15px;
+  background:var(--accent);
+  padding:12px;
+  text-align:center;
+  border-radius:10px;
+  font-weight:700;
+  cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">TU MARCA</div>
+  <div class="cart-icon" onclick="toggleCart()">
+    🛒
+    <span class="cart-count" id="cartCount">0</span>
+  </div>
+</header>
+
+<div class="search">
+  <input type="text" id="searchInput" placeholder="Buscar productos...">
+  <button onclick="search()">Buscar</button>
+</div>
+
+<div class="hero">
+  <h1>Tienda Online Profesional</h1>
+  <div class="placeholder">
+    📸 Aquí puede ir el logo o imagen de tu negocio
+  </div>
+</div>
+
+<section>
+  <h2>Productos</h2>
+  <div class="grid" id="productGrid"></div>
+</section>
+
+<div class="cart-panel" id="cartPanel">
+  <h2>Tu Carrito</h2>
+  <div id="cartItems"></div>
+  <div class="total" id="cartTotal">Total: RD$ 0</div>
+  <div class="checkout" onclick="checkout()">Finalizar Compra</div>
+</div>
+
+<script>
+const products=[
+{name:"iPhone 15",price:52000,img:"https://images.unsplash.com/photo-1603898037225-1e77c6c9e5c3"},
+{name:"Laptop Gaming",price:68000,img:"https://images.unsplash.com/photo-1517336714731-489689fd1ca8"},
+{name:"Smartwatch Pro",price:12000,img:"https://images.unsplash.com/photo-1516574187841-cb9cc2ca948b"},
+{name:"PlayStation 5",price:35000,img:"https://images.unsplash.com/photo-1606813907291-d86efa9b94db"}
+];
+
+let cart=[];
+
+function render(list){
+  const grid=document.getElementById("productGrid");
+  grid.innerHTML="";
+  list.forEach(p=>{
+    grid.innerHTML+=`
+    <div class="card">
+      <img src="${p.img}">
+      <div class="card-content">
+        <h3>${p.name}</h3>
+        <div class="price">RD$ ${p.price}</div>
+        <div class="btn" onclick="addToCart('${p.name}')">Agregar al carrito</div>
+      </div>
+    </div>`;
+  });
+}
+
+function addToCart(name){
+  const product=products.find(p=>p.name===name);
+  cart.push(product);
+  updateCart();
+}
+
+function updateCart(){
+  document.getElementById("cartCount").innerText=cart.length;
+  const items=document.getElementById("cartItems");
+  items.innerHTML="";
+  let total=0;
+
+  cart.forEach((item,index)=>{
+    total+=item.price;
+    items.innerHTML+=`
+    <div class="cart-item">
+      <span>${item.name}</span>
+      <button onclick="removeItem(${index})">X</button>
+    </div>`;
+  });
+
+  document.getElementById("cartTotal").innerText="Total: RD$ "+total;
+}
+
+function removeItem(index){
+  cart.splice(index,1);
+  updateCart();
+}
+
+function toggleCart(){
+  document.getElementById("cartPanel").classList.toggle("active");
+}
+
+function checkout(){
+  alert("Compra simulada con éxito ✅");
+  cart=[];
+  updateCart();
+  toggleCart();
+}
+
+function search(){
+  const value=document.getElementById("searchInput").value.toLowerCase();
+  const filtered=products.filter(p=>p.name.toLowerCase().includes(value));
+  render(filtered);
+}
+
+render(products);
+</script>
+
+</body>
+</html>
